@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Exercise {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  category    String
+  muscleGroup String
+  equipment   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sets            WorkoutSet[]
+  personalRecords PersonalRecord[]
+}
+
+model WorkoutTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  category    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  templateExercises TemplateExercise[]
+  workouts          Workout[]
+}
+
+model TemplateExercise {
+  id           String  @id @default(cuid())
+  templateId   String
+  exerciseId   String
+  order        Int
+  targetSets   Int
+  targetReps   String
+  targetWeight Float?
+  notes        String?
+
+  template WorkoutTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+}
+
+model Workout {
+  id          String    @id @default(cuid())
+  name        String
+  templateId  String?
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+  duration    Int?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  template WorkoutTemplate? @relation(fields: [templateId], references: [id])
+  sets     WorkoutSet[]
+}
+
+model WorkoutSet {
+  id         String   @id @default(cuid())
+  workoutId  String
+  exerciseId String
+  setNumber  Int
+  reps       Int
+  weight     Float
+  rpe        Float?
+  isWarmup   Boolean  @default(false)
+  isPR       Boolean  @default(false)
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  workout  Workout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id])
+}
+
+model PersonalRecord {
+  id         String   @id @default(cuid())
+  exerciseId String
+  weight     Float
+  reps       Int
+  oneRepMax  Float
+  achievedAt DateTime @default(now())
+  workoutId  String?
+
+  exercise Exercise @relation(fields: [exerciseId], references: [id])
+}
+
+model BodyMeasurement {
+  id         String   @id @default(cuid())
+  date       DateTime @default(now())
+  weight     Float?
+  bodyFat    Float?
+  chest      Float?
+  waist      Float?
+  hips       Float?
+  leftArm    Float?
+  rightArm   Float?
+  leftThigh  Float?
+  rightThigh Float?
+  notes      String?
+  createdAt  DateTime @default(now())
+}

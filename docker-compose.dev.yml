@@ -1,0 +1,20 @@
+version: "3.9"
+
+services:
+  app:
+    image: node:20-alpine
+    container_name: liftlog-dev
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=file:./prisma/dev.db
+      - NEXT_PUBLIC_APP_URL=http://localhost:3000
+      - WATCHPACK_POLLING=true
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    command: sh -c "npm install && npx prisma db push && npm run dev"
+    restart: unless-stopped
